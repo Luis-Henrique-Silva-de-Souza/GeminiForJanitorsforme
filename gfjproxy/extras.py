@@ -9,7 +9,7 @@ from .models import JaiMessage
 
 LOREBOOK_FILE = Path(__file__).with_name("lorebook.json")
 SCAN_MESSAGES = 4  # quantas mensagens recentes o lorebook le
-MAX_ENTRIES = 6
+MAX_ENTRIES = 4
 EVENT_CHANCE = 0.15
 
 TAG = re.compile(r"<(lorebook|eventos|cena|relacao|npcs|naofale)>", re.IGNORECASE)
@@ -35,15 +35,29 @@ def _lore(messages: list[JaiMessage]) -> list[str]:
 
     found = []
     try:
+        # formato SillyTavern: {"entries": {...}}; formato simples: [ ... ]
+        if isinstance(entries, dict):
+            entries = entries["entries"]
+            if isinstance(entries, dict):
+                entries = entries.values()
         for entry in entries:
-            if any(
-                re.search(rf"(?<!\w){re.escape(k.lower())}(?!\w)", text)
-                for k in entry["chaves"]
+            if entry.get("disable") or entry.get("enabled") is False:
+                continue
+            keys = entry.get("chaves") or entry.get("key") or entry.get("keys") or []
+            body = entry.get("texto") or entry.get("content")
+            if body and (
+                entry.get("constant")
+                or any(
+                    re.search(rf"(?<!\w){re.escape(k.lower())}(?!\w)", text)
+                    for k in keys
+                    if k
+                )
             ):
-                found.append(str(entry["texto"]))
+                found.append((bool(entry.get("constant")), str(body)))
     except (KeyError, TypeError, AttributeError) as e:
         print(f"lorebook.json com formato errado: {e!r}")
-    return found[:MAX_ENTRIES]
+    found.sort(key=lambda item: not item[0])  # entradas constantes primeiro
+    return [body for _, body in found[:MAX_ENTRIES]]
 
 
 def apply_extras(messages: list[JaiMessage], scan: bool = True) -> list[str]:
