@@ -9,16 +9,19 @@ from .models import JaiMessage
 
 LOREBOOK_FILE = Path(__file__).with_name("lorebook.json")
 SCAN_MESSAGES = 4  # quantas mensagens recentes o lorebook le
-MAX_ENTRIES = 4
+MAX_ENTRIES = 6
 EVENT_CHANCE = 0.15
 
-TAG = re.compile(r"<(lorebook|eventos|cena|relacao|npcs|naofale)>", re.IGNORECASE)
+TAG = re.compile(r"<(lorebook|eventos|cena|relacao|npcs|naofale|nocliches|noomniscience|realisticdialogue)>", re.IGNORECASE)
 
 PLUGINS = {
     "cena": "End your reply with one short line: [Local | Time | Who is present | Current goal]. Stay consistent with the previous one.",
     "relacao": "Track how each character feels about {{user}}. Change it slowly and only through what happens in the story; show it in behavior, not numbers.",
     "npcs": "Side characters have their own goals and may act or speak on their own when it fits the scene.",
     "naofale": "Never write dialogue, actions, thoughts or decisions for {{user}}.",
+    "nocliches": "Avoid cliches, stock phrases and repeated imagery or sentence patterns from earlier replies. Prefer specific, fresh details.",
+    "noomniscience": "Each character knows only what they have seen, heard or been told. They cannot read thoughts or know hidden or off-scene information.",
+    "realisticdialogue": "Write natural spoken dialogue that fits each character: contractions, interruptions, pauses and subtext, without speeches that explain every feeling.",
 }
 EVENT = "In this reply, introduce one unexpected event that fits the setting and tone and gives {{user}} something to react to."
 
