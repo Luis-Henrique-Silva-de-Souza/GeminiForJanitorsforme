@@ -34,12 +34,15 @@ def _lore(messages: list[JaiMessage]) -> list[str]:
     text = "\n".join(m.content for m in chat).lower()
 
     found = []
-    for entry in entries:
-        if any(
-            re.search(rf"(?<!\w){re.escape(k.lower())}(?!\w)", text)
-            for k in entry["chaves"]
-        ):
-            found.append(entry["texto"])
+    try:
+        for entry in entries:
+            if any(
+                re.search(rf"(?<!\w){re.escape(k.lower())}(?!\w)", text)
+                for k in entry["chaves"]
+            ):
+                found.append(str(entry["texto"]))
+    except (KeyError, TypeError, AttributeError) as e:
+        print(f"lorebook.json com formato errado: {e!r}")
     return found[:MAX_ENTRIES]
 
 
