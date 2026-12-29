@@ -4,6 +4,7 @@ from typing import Any, cast
 
 from ._globals import BANNER, BANNER_VERSION
 from .commands import CommandError, CommandExit
+from .extras import apply_extras
 from .logging import xlog
 from .models import JaiMessage, JaiRequest, JaiResult, JaiResultMetadata
 from .prefill import apply_prefill, clear_prefill
@@ -261,6 +262,9 @@ def handle_chat_message(
             f"\n***\n\nRemove the command(s) {command_exit_list_str} to continue.",
         )
         return response
+
+    if extras := apply_extras(jai_req.messages, scan=rtype == "message"):
+        xlog(user, f"Extras ativos: {', '.join(extras)}")
 
     if jai_req.use_nobot or user.use_nobot:
         xlog(
